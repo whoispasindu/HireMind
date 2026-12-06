@@ -1,0 +1,18 @@
+/*
+ * HireMind — assets/css/print.css
+ * Print rules for the manager reports (print view and Ctrl+P on any page):
+ * hide navigation and buttons, use the full width, keep tables readable, avoid splitting rows.
+ * AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
+ */
+@media print {
+  @page { margin: 14mm; }
+  aside, nav, form, button, [data-no-print] { display: none !important; }
+  body { background: #fff !important; font-size: 11pt; }
+  main { padding: 0 !important; }
+  .rounded-card, section { box-shadow: none !important; break-inside: avoid; }
+  table { min-width: 0 !important; width: 100% !important; font-size: 9.5pt; }
+  tr, td, th { break-inside: avoid; }
+  .relative.overflow-x-auto { overflow: visible !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  h1, h2 { break-after: avoid; }
+}
