@@ -34,7 +34,7 @@ database and show the result.
 
 
 ## Demo accounts
-All demo accounts share one demo password. It is not published here; you can find it in the group
+All demo accounts share one demo password ('Password@123') . It is not published here; you can find it in the group
 report (section "Demo accounts").
 
 | Role | Email | Who |
