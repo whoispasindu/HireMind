@@ -1,15 +1,5 @@
 <?php
-/**
- * HireMind — client/assignment.php?id=
- * Purpose : The client tracks an assignment: progress, approve (complete) or request changes,
- *           pay (in parts), review the freelancer and raise a dispute (CL-6, CL-7, DB-10…DB-14).
- * DB      : sp_complete_assignment → trg_assignments_au (project COMPLETED, status log);
- *           payments → trg_payments_bi (fee, overpay / cancelled checks) + trg_payments_ai (balance);
- *           fn_platform_fee (fee preview rate); reviews → trg_reviews_bi; disputes.
- * Design  : design/prototype/client-assignment.html (approved P2) without the prototype state switcher.
- * Owner   : Area C (complete) · D (payments, review) · A (dispute).
- * AI note : generated with Claude Code (Opus 5.5); reviewed by the team.
- */
+
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/proposals.php';
@@ -63,12 +53,11 @@ if (is_post()) {
                 break;
         }
     } catch (PDOException $e) {
-        flash('error', db_error_message($e));   // trigger / procedure / constraint messages
+        flash('error', db_error_message($e));   
     }
     redirect('client/assignment.php?id=' . $id);
 }
 
-/** Message for the "request changes" action, chosen by the status the page was showing. */
 function request_changes_message(string $status): string
 {
     return $status === 'SUBMITTED' ? 'The work was sent back to the freelancer for changes.' : 'Only submitted work can be sent back for changes.';
