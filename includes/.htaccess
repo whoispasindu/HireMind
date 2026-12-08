@@ -1,0 +1,2 @@
+# The includes folder holds PHP building blocks only; nothing here is meant to be opened in a browser.
+Require all denied
