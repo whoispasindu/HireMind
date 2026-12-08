@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — admin/payments.php
- * Purpose : Admin sees every payment and can mark one REFUNDED or FAILED (AD-4). The database then
- *           recalculates the assignment's balance: trg_payments_au → sp_refresh_assignment_balance.
- * DB      : payments, assignments, vw-style joins; trg_payments_au.
- * Owner   : Area D. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/payments.php';

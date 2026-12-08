@@ -1,11 +1,3 @@
-/*
- * HireMind — assets/js/charts.js
- * Draws the manager charts with Chart.js 4 (loaded by head.php when $useCharts is true).
- * Data comes from the page as JSON in <script type="application/json" id="chart-data">, built by PHP
- * from sp_revenue_report, vw_category_report and the project status counts.
- * Colours are the approved theme tokens (D-023).
- * AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 (function () {
   'use strict';
   document.addEventListener('DOMContentLoaded', function () {

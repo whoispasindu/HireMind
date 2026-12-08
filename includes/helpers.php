@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — includes/helpers.php
- * Purpose : Small helpers used by every page: escaping, URLs, redirects, flash messages,
- *           form input, formatting and turning database errors into friendly messages.
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 /** Escape for HTML output. Use on EVERY value that is echoed. */

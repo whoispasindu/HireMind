@@ -1,13 +1,4 @@
 <?php
-/**
- * HireMind — admin/catalog.php
- * Purpose : Admin manages AI categories, skills and services (AD-2). Tabs are plain links
- *           (?tab=…) so they also work without JavaScript and survive the POST redirect.
- *           Deleting something still in use is refused by the FK (RESTRICT) and shown politely.
- * DB      : ai_categories, skills, ai_services (uq_* names, FK RESTRICT, is_active flag).
- * Design  : design/prototype/admin-catalog.html (approved P2).
- * Owner   : Area B. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/catalog.php';

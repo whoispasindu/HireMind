@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — includes/auth.php
- * Purpose : Sign-in state and role checks. The acting user's ID always comes from the session,
- *           never from a form, so a user cannot act as somebody else by editing a request.
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 const ROLE_HOME = [

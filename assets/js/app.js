@@ -1,11 +1,3 @@
-/*
- * HireMind — assets/js/app.js
- * Small progressive enhancements only; every page works without JavaScript.
- *  - form[data-confirm]  : asks before a destructive action (suspend, remove, cancel …)
- *  - [data-dismiss]      : closes a flash message
- *  - [data-toggle-role]  : register page shows the fields for the chosen role
- * AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 (function () {
   'use strict';
 

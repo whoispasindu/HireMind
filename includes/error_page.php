@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — includes/error_page.php
- * Purpose : Minimal friendly error page (expired form, unexpected error). Uses no database,
- *           so it still works when the database is down.
- * Expects : $message (string).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 $pageTitle = 'Something went wrong';
 ?>

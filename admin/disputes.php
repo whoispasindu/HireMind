@@ -1,13 +1,4 @@
 <?php
-/**
- * HireMind — admin/disputes.php  (optional ?id= for one dispute)
- * Purpose : Admin reviews and decides disputes (AD-5): mark under review, resolve or reject with a
- *           written resolution, and optionally cancel the assignment (D-015).
- * DB      : disputes (chk_disputes_resolution needs resolution + resolved_by + resolved_at to close);
- *           cancelling: assignments → trg_assignments_au (project CANCELLED) → trg_projects_au (log).
- * Design  : design/prototype/admin-disputes.html (approved P2).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/accounts.php';

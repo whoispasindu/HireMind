@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — includes/csrf.php
- * Purpose : Cross-Site Request Forgery protection. Every POST form carries a secret token that
- *           only our pages know; a forged form on another site cannot include it.
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 function csrf_token(): string

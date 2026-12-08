@@ -1,12 +1,4 @@
 <?php
-/**
- * HireMind — includes/layout_top.php
- * Purpose : Opens a signed-in page: <head>, the role sidebar, the top bar and flash messages.
- *           Server-side version of the prototype's proto.js shell.
- * Expects : $pageTitle (string), $activeNav (string key of the current menu item),
- *           optional $topAction (HTML for the button at the top right), optional $useCharts.
- * Owner   : Area A (shared). AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 $user = current_user();

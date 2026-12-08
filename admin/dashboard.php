@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — admin/dashboard.php
- * Purpose : Admin home: account and project counts, disputes waiting for a decision, newest users.
- * DB      : users, projects, payments, disputes (fetch_platform_totals, fetch_active_disputes).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/accounts.php';

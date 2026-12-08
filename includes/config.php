@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — includes/config.php
- * Purpose : Application settings with XAMPP defaults. Any value can be overridden by an
- *           environment variable (HIREMIND_<KEY>) or by an optional, uncommitted
- *           includes/config.local.php that returns an array, e.g. ['base_url' => ''].
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 $localConfig = is_file(__DIR__ . '/config.local.php') ? (array) require __DIR__ . '/config.local.php' : [];

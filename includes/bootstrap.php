@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — includes/bootstrap.php
- * Purpose : Loaded first by every page. Loads settings and helpers, installs error handling,
- *           starts a hardened session and provides the shared PDO connection (db()).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';

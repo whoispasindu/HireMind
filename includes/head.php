@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — includes/head.php
- * Purpose : The <head> of every page: fonts, Tailwind (pinned CDN, D-024), the @theme design
- *           tokens copied verbatim from the approved prototype (D-023), and app.js.
- * Expects : $pageTitle (string). Optional $useCharts (bool) loads Chart.js.
- * Owner   : Area A (shared). AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 ?>
 <meta charset="utf-8">

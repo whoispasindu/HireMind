@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — includes/ui.php
- * Purpose : Shared UI building blocks so pages do not repeat long Tailwind class lists.
- *           Every class string comes from the approved prototype (design/prototype/components.html);
- *           colours and fonts come from the @theme block in head.php.
- * Owner   : Area A (shared). AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 // ---------------------------------------------------------------- class constants

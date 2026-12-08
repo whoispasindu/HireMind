@@ -1,12 +1,4 @@
 <?php
-/**
- * HireMind — admin/users.php
- * Purpose : Admin searches accounts and suspends or reactivates freelancers and clients (AD-1).
- *           Accounts are never deleted (assumption A4); staff accounts cannot be changed here.
- * DB      : users (+ clients for organisation names).
- * Design  : design/prototype/admin-users.html (approved P2).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/accounts.php';

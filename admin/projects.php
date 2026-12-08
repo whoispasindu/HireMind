@@ -1,12 +1,4 @@
 <?php
-/**
- * HireMind — admin/projects.php  (optional ?id= for one project)
- * Purpose : Admin monitors projects and their proposals (AD-3): list with status filter and search;
- *           the detail view shows every proposal and the status history (audit trail).
- * DB      : projects, proposals (+ fn_freelancer_rating, fn_skill_match_percent), project_status_log
- *           (written only by trg_projects_au).
- * Owner   : Area B (projects) · C (proposals). AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require APP_ROOT . '/includes/data/projects.php';
