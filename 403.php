@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — 403.php
- * Purpose : Shown (with HTTP 403) when a signed-in user opens a page for another role.
- *           Included by require_role(); can also be opened directly.
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 if (!defined('APP_ROOT')) {
     require __DIR__ . '/includes/bootstrap.php';

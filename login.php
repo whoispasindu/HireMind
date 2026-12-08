@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — login.php
- * Purpose : Sign in with email and password. Suspended accounts are refused.
- * DB      : users (password_verify against password_hash).
- * Design  : design/prototype/login.html (approved P2).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/data/accounts.php';

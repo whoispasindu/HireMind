@@ -1,12 +1,4 @@
 <?php
-/**
- * HireMind — register.php
- * Purpose : Create a freelancer or client account (users + subtype row in one transaction).
- *           Staff accounts (admin/manager) are created by the platform, not here (assumption A2).
- * DB      : users, freelancers, clients (composite subtype FK, chk_clients_org_name, uq_users_email).
- * Design  : design/prototype/register.html (approved P2).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/data/accounts.php';

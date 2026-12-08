@@ -1,13 +1,4 @@
 <?php
-/**
- * HireMind — profile.php
- * Purpose : Admins and managers view and edit their own account (name, phone).
- *           Staff have no subtype table (D-011), so one shared page serves both roles; freelancers
- *           and clients have their own profile pages because of their extra fields.
- *           Email and role are read-only: staff accounts are created by the platform (assumption A2).
- * DB      : users; disputes.resolved_by (RESOLVES) for the admin's "disputes decided" count.
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require APP_ROOT . '/includes/data/accounts.php';
