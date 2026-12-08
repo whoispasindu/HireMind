@@ -9,13 +9,11 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
-/** Hidden input to put inside every <form method="post">. */
 function csrf_field(): string
 {
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
 
-/** Call at the top of every POST handler. Stops the request if the token is missing or wrong. */
 function csrf_check(): void
 {
     $sent = $_POST['csrf_token'] ?? '';

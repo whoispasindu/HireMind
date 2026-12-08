@@ -15,7 +15,6 @@ function fetch_client_summary(PDO $db, int $clientId): ?array
     return $stmt->fetch() ?: null;
 }
 
-/** Most recent review written about a freelancer (by a client) or a client (by a freelancer). */
 function fetch_latest_review_about(PDO $db, string $aboutRole, int $userId): ?array
 {
     if ($aboutRole === 'FREELANCER') {
@@ -43,7 +42,6 @@ function fetch_latest_review_about(PDO $db, string $aboutRole, int $userId): ?ar
     return $stmt->fetch() ?: null;
 }
 
-/** Platform-wide figures for the admin and manager dashboards. */
 function fetch_platform_totals(PDO $db): array
 {
     return $db->query(
@@ -86,7 +84,6 @@ function fetch_revenue_report(PDO $db, string $from, string $to): array
     return $rows;
 }
 
-/** Projects posted in the period with client, category, status and hired freelancer. */
 function fetch_projects_report(PDO $db, string $from, string $to): array
 {
     $stmt = $db->prepare(
@@ -107,7 +104,6 @@ function fetch_projects_report(PDO $db, string $from, string $to): array
     return $stmt->fetchAll();
 }
 
-/** Completed payments in the period, newest first. */
 function fetch_payments_in_period(PDO $db, string $from, string $to): array
 {
     $stmt = $db->prepare(
@@ -124,10 +120,6 @@ function fetch_payments_in_period(PDO $db, string $from, string $to): array
     return $stmt->fetchAll();
 }
 
-/**
- * Data for the three manager charts (MG-3): monthly revenue (sp_revenue_report), project status mix,
- * projects per AI category (vw_category_report). Returned as plain arrays for json_encode.
- */
 function fetch_chart_data(PDO $db, string $from, string $to): array
 {
     $revenue = fetch_revenue_report($db, $from, $to);
@@ -147,7 +139,6 @@ function fetch_chart_data(PDO $db, string $from, string $to): array
     ];
 }
 
-/** Chart data as a JSON block that is safe inside HTML (no </script> breakout). */
 function chart_json(array $data): string
 {
     return '<script type="application/json" id="chart-data">'
@@ -165,9 +156,6 @@ function fetch_client_report(PDO $db): array
     return $db->query('SELECT * FROM vw_client_summary ORDER BY total_spent DESC, display_name')->fetchAll();
 }
 
-// ---------------------------------------------------------------- reviews (FR-7, CL-7, DB-14)
-
-/** Reviews of one assignment keyed by reviewer_role ('CLIENT' / 'FREELANCER'). */
 function fetch_assignment_reviews(PDO $db, int $assignmentId): array
 {
     $stmt = $db->prepare('SELECT reviewer_role, rating, comment, created_at FROM reviews WHERE assignment_id = ?');
@@ -179,10 +167,6 @@ function fetch_assignment_reviews(PDO $db, int $assignmentId): array
     return $byRole;
 }
 
-/**
- * trg_reviews_bi allows reviews only on COMPLETED assignments; uq_reviews_assignment_role allows
- * one per direction; chk_reviews_rating keeps 1–5. The page passes the role from the session.
- */
 function add_review(PDO $db, int $assignmentId, string $reviewerRole, int $rating, string $comment): void
 {
     $db->prepare('INSERT INTO reviews (assignment_id, reviewer_role, rating, comment) VALUES (?, ?, ?, ?)')

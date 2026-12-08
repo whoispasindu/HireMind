@@ -11,7 +11,6 @@ error_reporting(E_ALL);
 ini_set('display_errors', APP_DEBUG ? '1' : '0');
 ini_set('log_errors', '1');
 
-// Any uncaught error shows a friendly page instead of a stack trace (details go to the PHP log).
 set_exception_handler(static function (Throwable $e): void {
     error_log('[HireMind] ' . $e);
     http_response_code(500);
@@ -24,19 +23,17 @@ session_name('HIREMIND');
 session_set_cookie_params([
     'lifetime' => 0,
     'path'     => BASE_URL === '' ? '/' : BASE_URL . '/',
-    'httponly' => true,       // JavaScript cannot read the session cookie
-    'samesite' => 'Lax',      // the cookie is not sent on cross-site POSTs (CSRF defence in depth)
+    'httponly' => true,      
+    'samesite' => 'Lax',      
     'secure'   => !empty($_SERVER['HTTPS']),
 ]);
 session_start();
 
-// Small, safe security headers (P7 hardening):
-header('X-Content-Type-Options: nosniff');      // browsers must not guess file types
-header('X-Frame-Options: SAMEORIGIN');          // other sites cannot frame our pages (clickjacking)
-header('Referrer-Policy: same-origin');          // do not leak our URLs to other sites
-header_remove('X-Powered-By');                   // do not advertise the PHP version
+header('X-Content-Type-Options: nosniff');      
+header('X-Frame-Options: SAMEORIGIN');          
+header('Referrer-Policy: same-origin');          
+header_remove('X-Powered-By');                   
 
-/** Shared PDO connection, created on first use. */
 function db(): PDO
 {
     static $pdo = null;

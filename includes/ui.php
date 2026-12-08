@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// ---------------------------------------------------------------- class constants
 const BTN_PRIMARY   = 'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover';
 const BTN_SECONDARY = 'inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-5 font-semibold text-ink hover:bg-subtle';
 const BTN_DARK      = 'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink-2';
@@ -21,8 +20,6 @@ const CARD       = 'rounded-card border border-line bg-card';
 const CARD_DARK  = 'rounded-card bg-ink text-side-text';
 const H1         = 'text-[26px] font-extrabold';
 const H2         = 'text-[17px] font-bold';
-// Wide tables scroll inside their own box. `relative` keeps sr-only header text inside it
-// (lesson from the P2 prototype: an unpositioned wrapper let it escape and widen the page).
 const TABLE_WRAP = 'relative overflow-x-auto';
 const TABLE      = 'w-full min-w-[640px] border-collapse';
 const THEAD_ROW  = 'bg-subtle text-left text-xs font-semibold uppercase tracking-wide text-muted';
@@ -34,7 +31,6 @@ const TD_FIRST   = 'px-6 py-3';
 const CHIP       = 'rounded-full bg-page px-2.5 py-0.5 text-xs font-semibold text-body';
 const SKILL_TAG  = 'rounded-lg bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-ink';
 
-// ---------------------------------------------------------------- icons (24×24 stroke paths)
 const ICONS = [
     'home'   => 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z',
     'search' => 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-3.5-3.5',
@@ -65,7 +61,6 @@ function icon(string $name, string $class = 'size-[18px]'): string
          . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . (ICONS[$name] ?? '') . '"/></svg>';
 }
 
-/** HireMind logo mark (three connected nodes). */
 function logo_mark(string $boxClass = 'size-9 bg-brand-glow', string $stroke = '#0F172A'): string
 {
     return '<span class="flex shrink-0 items-center justify-center rounded-xl ' . e($boxClass) . '">'
@@ -73,9 +68,6 @@ function logo_mark(string $boxClass = 'size-9 bg-brand-glow', string $stroke = '
          . '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7"/></svg></span>';
 }
 
-// ---------------------------------------------------------------- components
-
-/** Status badge. One colour per status, the same everywhere (component sheet). */
 function badge(string $status, ?string $text = null): string
 {
     $styles = [
@@ -97,25 +89,22 @@ function badge(string $status, ?string $text = null): string
         'EXPERT'       => 'bg-brand-soft text-brand-ink',
         'INTERMEDIATE' => 'bg-sky-100 text-sky-800',
     ];
-    $class = $styles[$status] ?? 'bg-slate-200 text-slate-700';   // CANCELLED, WITHDRAWN, UNPAID, BEGINNER …
+    $class = $styles[$status] ?? 'bg-slate-200 text-slate-700'; 
     return '<span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide '
          . $class . '">' . e($text ?? label($status)) . '</span>';
 }
 
-/** Dispute statuses use their own colours (OPEN = amber, not the teal of an OPEN project). */
 function dispute_badge(string $status): string
 {
     $map = ['OPEN' => 'PARTIAL', 'UNDER_REVIEW' => 'UNDER_REVIEW', 'RESOLVED' => 'RESOLVED', 'REJECTED' => 'CANCELLED'];
     return badge($map[$status] ?? $status, label($status));
 }
 
-/** Account status: ACTIVE = green, SUSPENDED = red (an ACTIVE assignment is blue). */
 function account_badge(string $status): string
 {
     return badge($status === 'ACTIVE' ? 'COMPLETED' : 'SUSPENDED', label($status));
 }
 
-/** Flash / inline message box. $type: success | error | warning | info */
 function alert(string $type, string $message, bool $dismissible = true): string
 {
     $map = [
@@ -132,7 +121,6 @@ function alert(string $type, string $message, bool $dismissible = true): string
          . '<span class="mt-0.5 shrink-0">' . icon($iconName) . '</span><p class="flex-1">' . e($message) . '</p>' . $close . '</div>';
 }
 
-/** All pending flash messages, rendered. */
 function render_flashes(): string
 {
     $html = '';
@@ -142,7 +130,6 @@ function render_flashes(): string
     return $html === '' ? '' : '<div class="flex flex-col gap-2.5">' . $html . '</div>';
 }
 
-/** KPI tile. $chip: background class for the icon box. */
 function stat_card(string $label, string $value, string $note = '', ?string $iconName = null, string $chip = 'bg-brand-soft'): string
 {
     $iconHtml = $iconName
@@ -155,7 +142,6 @@ function stat_card(string $label, string $value, string $note = '', ?string $ico
          . '</div>';
 }
 
-/** Friendly "nothing here yet" box with an optional action. */
 function empty_state(string $iconName, string $title, string $text, ?string $actionLabel = null, ?string $actionUrl = null): string
 {
     $action = ($actionLabel && $actionUrl)
@@ -167,7 +153,6 @@ function empty_state(string $iconName, string $title, string $text, ?string $act
          . '<p class="max-w-sm text-[13px] text-body">' . e($text) . '</p>' . $action . '</div>';
 }
 
-/** Progress bar with a percentage label. */
 function progress_bar(int $percent, string $barClass = 'bg-brand'): string
 {
     $percent = max(0, min(100, $percent));
@@ -176,7 +161,6 @@ function progress_bar(int $percent, string $barClass = 'bg-brand'): string
          . '%"></div></div><span class="text-xs font-bold tabular-nums">' . $percent . '%</span></div>';
 }
 
-/** Five stars, filled to the nearest whole star. */
 function stars(?float $rating, string $empty = '#334155'): string
 {
     $html = '<span class="flex gap-1" role="img" aria-label="' . ($rating === null ? 'No rating yet' : e(number_format($rating, 1)) . ' out of 5 stars') . '">';
@@ -187,7 +171,6 @@ function stars(?float $rating, string $empty = '#334155'): string
     return $html . '</span>';
 }
 
-/** Small POST form with one button (suspend, remove, …). $confirm adds a confirmation dialog. */
 function post_button(string $action, array $fields, string $text, string $class, ?string $confirm = null): string
 {
     $html = '<form method="post" action="' . e($action) . '" class="inline"' . ($confirm ? ' data-confirm="' . e($confirm) . '"' : '') . '>' . csrf_field();

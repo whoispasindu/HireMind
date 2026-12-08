@@ -8,7 +8,6 @@ const ROLE_HOME = [
     'MANAGER'    => 'manager/dashboard.php',
 ];
 
-/** Store the signed-in user. A new session ID stops session-fixation attacks. */
 function login_user(array $user): void
 {
     session_regenerate_id(true);
@@ -30,10 +29,6 @@ function logout_user(): void
     session_destroy();
 }
 
-/**
- * Starts a fresh, empty session after logout_user() so a flash message can still be shown.
- * A new ID is needed: logout_user() told the browser to delete the old session cookie.
- */
 function restart_session(): void
 {
     session_start();
@@ -55,11 +50,6 @@ function home_path_for(string $role): string
     return ROLE_HOME[$role] ?? 'login.php';
 }
 
-/**
- * Allow the page only for the given roles. Not signed in → login page.
- * Wrong role → 403 page. The account status is re-read on every request, so a user
- * suspended by an admin is signed out at their next click.
- */
 function require_role(string ...$roles): array
 {
     $user = current_user();
