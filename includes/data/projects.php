@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — includes/data/projects.php
- * Purpose : Projects: posting (sp_create_project + requirements in one transaction), browsing
- *           (vw_open_projects + fn_skill_match_percent), detail, a client's own list, cancelling.
- * Owner   : Area B. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 const BUDGET_BANDS = [

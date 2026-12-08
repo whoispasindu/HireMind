@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — includes/data/reports.php
- * Purpose : Reads the summary views and platform totals for the dashboards (P4) and the
- *           manager reports (P6). Views: vw_freelancer_summary, vw_client_summary,
- *           vw_category_report; table reviews.
- * Owner   : Area D. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 function fetch_freelancer_summary(PDO $db, int $freelancerId): ?array

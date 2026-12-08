@@ -1,14 +1,6 @@
 <?php
-/**
- * HireMind — includes/data/catalog.php
- * Purpose : AI categories, skills and services (admin catalogue) and each freelancer's
- *           skills and service offers. Tables: ai_categories, skills, ai_services,
- *           freelancer_skills, freelancer_services.
- * Owner   : Area B. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
-// ---------------------------------------------------------------- categories
 
 function fetch_categories(PDO $db): array
 {
@@ -30,13 +22,11 @@ function save_category(PDO $db, ?int $categoryId, string $name, string $descript
     }
 }
 
-/** FK RESTRICT stops deleting a category that still has skills or services (error 1451). */
 function delete_category(PDO $db, int $categoryId): void
 {
     $db->prepare('DELETE FROM ai_categories WHERE category_id = ?')->execute([$categoryId]);
 }
 
-// ---------------------------------------------------------------- skills
 
 function fetch_skills(PDO $db): array
 {
@@ -63,7 +53,6 @@ function delete_skill(PDO $db, int $skillId): void
     $db->prepare('DELETE FROM skills WHERE skill_id = ?')->execute([$skillId]);
 }
 
-// ---------------------------------------------------------------- services
 
 function fetch_services(PDO $db, bool $activeOnly = false): array
 {
@@ -88,13 +77,11 @@ function save_service(PDO $db, ?int $serviceId, string $name, int $categoryId, s
     }
 }
 
-/** Hidden services stay on old projects but cannot be chosen for new ones (sp_create_project). */
 function set_service_active(PDO $db, int $serviceId, bool $active): void
 {
     $db->prepare('UPDATE ai_services SET is_active = ? WHERE service_id = ?')->execute([$active ? 1 : 0, $serviceId]);
 }
 
-/** Groups rows by category_name for <optgroup> lists. */
 function group_by_category(array $rows): array
 {
     $groups = [];
@@ -104,7 +91,6 @@ function group_by_category(array $rows): array
     return $groups;
 }
 
-// ---------------------------------------------------------------- one freelancer's skills and services
 
 function fetch_freelancer_skills(PDO $db, int $freelancerId): array
 {
@@ -120,7 +106,6 @@ function fetch_freelancer_skills(PDO $db, int $freelancerId): array
     return $stmt->fetchAll();
 }
 
-/** Skills the freelancer does not have yet (for the "add a skill" list). */
 function fetch_skills_not_held(PDO $db, int $freelancerId): array
 {
     $stmt = $db->prepare(
@@ -138,8 +123,6 @@ function add_freelancer_skill(PDO $db, int $freelancerId, int $skillId, string $
     $db->prepare('INSERT INTO freelancer_skills (freelancer_id, skill_id, proficiency, years_experience) VALUES (?, ?, ?, ?)')
        ->execute([$freelancerId, $skillId, $proficiency, $years]);
 }
-
-/** The freelancer ID in the WHERE clause comes from the session, so only one's own rows can go. */
 function remove_freelancer_skill(PDO $db, int $freelancerId, int $skillId): void
 {
     $db->prepare('DELETE FROM freelancer_skills WHERE freelancer_id = ? AND skill_id = ?')->execute([$freelancerId, $skillId]);

@@ -1,11 +1,4 @@
 <?php
-/**
- * HireMind — includes/data/payments.php
- * Purpose : Simulated payments (CL-6, FR-6). Inserting a payment fires trg_payments_bi (fee via
- *           fn_platform_fee, overpayment and cancelled-assignment checks) and trg_payments_ai
- *           (balance via sp_refresh_assignment_balance). Lists use vw_project_payment_summary.
- * Owner   : Area D. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 const PAYMENT_METHODS = ['CARD' => 'Card', 'BANK_TRANSFER' => 'Bank transfer', 'PAYPAL' => 'PayPal', 'WALLET' => 'Wallet'];

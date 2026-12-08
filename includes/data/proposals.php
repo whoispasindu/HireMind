@@ -1,12 +1,4 @@
 <?php
-/**
- * HireMind — includes/data/proposals.php
- * Purpose : Proposals and assignments: sending (trg_proposals_bi), withdrawing, listing,
- *           suggested freelancers (sp_find_freelancers_by_skills), accepting (sp_accept_proposal →
- *           trg_assignments_ai), progress and submission, requesting changes, completing
- *           (sp_complete_assignment → trg_assignments_au).
- * Owner   : Area C. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 // ---------------------------------------------------------------- proposals (freelancer side)

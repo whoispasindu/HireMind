@@ -1,10 +1,4 @@
 <?php
-/**
- * HireMind — includes/data/accounts.php
- * Purpose : Data access for users, freelancer and client profiles, and the admin user list.
- *           Tables: users, freelancers, clients (and disputes from P6).
- * Owner   : Area A. AI note: generated with Claude Code (Opus 5.5); reviewed by the team.
- */
 declare(strict_types=1);
 
 function find_user_by_email(PDO $db, string $email): ?array
@@ -14,11 +8,6 @@ function find_user_by_email(PDO $db, string $email): ?array
     return $stmt->fetch() ?: null;
 }
 
-/**
- * Creates the user row and the matching subtype row in ONE transaction, so there is never a
- * user without a profile. The composite FK (D-011) guarantees the profile matches the role.
- * Returns the new user's ID. Throws PDOException on any rule violation.
- */
 function register_account(PDO $db, string $role, array $data): int
 {
     $db->beginTransaction();
@@ -112,10 +101,6 @@ function update_client_profile(PDO $db, int $clientId, array $d): void
     }
 }
 
-/**
- * Staff (admin/manager) profile. Staff have no subtype table (D-011), so this reads `users` only.
- * `disputes_decided` counts the RESOLVES relationship (disputes.resolved_by); it is 0 for managers.
- */
 function fetch_staff_profile(PDO $db, int $userId): ?array
 {
     $stmt = $db->prepare(
@@ -134,9 +119,6 @@ function update_staff_profile(PDO $db, int $userId, string $fullName, string $ph
        ->execute([$fullName, $phone !== '' ? $phone : null, $userId]);
 }
 
-// ---------------------------------------------------------------- admin: user management (AD-1)
-
-/** Users filtered by search text, role and status. Organisation name shown for clients. */
 function fetch_users(PDO $db, string $search, string $role, string $status): array
 {
     $sql = 'SELECT u.user_id, u.full_name, u.email, u.role, u.account_status, u.created_at, c.organization_name
@@ -170,11 +152,6 @@ function count_users(PDO $db): array
     )->fetch();
 }
 
-/**
- * Suspend or reactivate a freelancer/client account. Staff accounts cannot be changed here,
- * and the WHERE clause makes that rule part of the UPDATE itself.
- * Returns false when nothing was changed (unknown user or a staff account).
- */
 function set_account_status(PDO $db, int $userId, string $status): bool
 {
     $stmt = $db->prepare("UPDATE users SET account_status = ? WHERE user_id = ? AND role IN ('FREELANCER', 'CLIENT')");
@@ -190,15 +167,9 @@ function fetch_recent_users(PDO $db, int $limit): array
     return $stmt->fetchAll();
 }
 
-// ---------------------------------------------------------------- disputes (raised in P5, resolved in P6)
-
 const DISPUTE_REASONS = ['QUALITY' => 'Quality of work', 'DEADLINE' => 'Missed deadline', 'PAYMENT' => 'Payment',
                          'COMMUNICATION' => 'Communication', 'OTHER' => 'Something else'];
 
-/**
- * A party of the assignment reports a problem. The page has already checked that $userId is the
- * assignment's client or freelancer (the database cannot express that rule — see Known issues).
- */
 function raise_dispute(PDO $db, int $assignmentId, int $userId, string $reason, string $description): void
 {
     $db->prepare('INSERT INTO disputes (assignment_id, raised_by, reason, description) VALUES (?, ?, ?, ?)')
@@ -216,7 +187,6 @@ function fetch_assignment_disputes(PDO $db, int $assignmentId): array
     return $stmt->fetchAll();
 }
 
-/** All disputes for the admin list, newest first, optionally one status. */
 function fetch_disputes(PDO $db, string $status): array
 {
     $stmt = $db->prepare(
@@ -234,7 +204,6 @@ function fetch_disputes(PDO $db, string $status): array
     return $stmt->fetchAll();
 }
 
-/** One dispute with its assignment, project and both parties. */
 function fetch_dispute(PDO $db, int $disputeId): ?array
 {
     $stmt = $db->prepare(
@@ -257,12 +226,6 @@ function fetch_dispute(PDO $db, int $disputeId): ?array
     return $stmt->fetch() ?: null;
 }
 
-/**
- * Admin decision on a dispute (AD-5). Closing it (RESOLVED/REJECTED) records the resolution, the
- * admin and the time — chk_disputes_resolution requires all three. Optionally cancels the
- * assignment (D-015): trg_assignments_au then cancels the project and trg_projects_au logs it.
- * Everything happens in one transaction.
- */
 function resolve_dispute(PDO $db, int $disputeId, int $adminId, string $status, string $resolution, bool $cancelAssignment): void
 {
     $closing = in_array($status, ['RESOLVED', 'REJECTED'], true);
@@ -272,8 +235,6 @@ function resolve_dispute(PDO $db, int $disputeId, int $adminId, string $status, 
            ->execute([$status, $resolution !== '' ? $resolution : null, $closing ? $adminId : null,
                       $closing ? date('Y-m-d H:i:s') : null, $disputeId]);
         if ($cancelAssignment) {
-            // Look the ID up first and keep the UPDATE single-table (the trigger chain that follows
-            // must not meet a table this statement is still using — error 1442).
             $stmt = $db->prepare('SELECT assignment_id FROM disputes WHERE dispute_id = ?');
             $stmt->execute([$disputeId]);
             $db->prepare("UPDATE assignments SET status = 'CANCELLED' WHERE assignment_id = ? AND status IN ('ACTIVE', 'SUBMITTED')")
@@ -285,8 +246,6 @@ function resolve_dispute(PDO $db, int $disputeId, int $adminId, string $status, 
         throw $e;
     }
 }
-
-/** Open and under-review disputes with project and people (admin dashboard). */
 function fetch_active_disputes(PDO $db, int $limit): array
 {
     $stmt = $db->prepare(
