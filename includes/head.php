@@ -10,7 +10,6 @@ declare(strict_types=1);
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <?php endif; ?>
 <style type="text/tailwindcss">
-/* HireMind theme tokens (D-023) — identical to design/prototype. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, sans-serif;

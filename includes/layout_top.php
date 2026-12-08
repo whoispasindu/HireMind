@@ -4,7 +4,6 @@ declare(strict_types=1);
 $user = current_user();
 $role = $user['role'] ?? '';
 
-// Small counters on the freelancer menu (pending proposals, open assignments).
 $navCounts = [];
 if ($role === 'FREELANCER') {
     $stmt = db()->prepare(
@@ -16,7 +15,6 @@ if ($role === 'FREELANCER') {
     $navCounts = $stmt->fetch() ?: [];
 }
 
-// [key, label, icon, page path, badge count]
 $menus = [
     'FREELANCER' => [
         ['dashboard', 'Dashboard', 'home', 'freelancer/dashboard.php', 0],
@@ -50,7 +48,7 @@ $menus = [
     ],
 ];
 $roleLabel = ['FREELANCER' => 'Freelancer', 'CLIENT' => 'Client', 'ADMIN' => 'Administrator', 'MANAGER' => 'Manager'][$role] ?? '';
-// The top search goes to the most useful list for each role.
+
 $searchTarget = ['FREELANCER' => 'freelancer/projects.php', 'CLIENT' => 'client/projects.php', 'ADMIN' => 'admin/users.php'][$role] ?? null;
 ?>
 <!doctype html>
@@ -76,7 +74,7 @@ $searchTarget = ['FREELANCER' => 'freelancer/projects.php', 'CLIENT' => 'client/
           <span class="flex items-center gap-2.5"><?= icon($iconName) ?><?= e($text) ?></span>
           <?php if ($count > 0): ?><span class="rounded-full bg-brand-glow px-2 text-xs font-bold text-ink"><?= $count ?></span><?php endif; ?>
         </a>
-        <?php else: /* page arrives in a later phase */ ?>
+        <?php else: ?>
         <span class="flex min-h-11 cursor-not-allowed items-center justify-between rounded-xl px-3 font-medium text-side-muted/60" title="Coming in a later build phase">
           <span class="flex items-center gap-2.5"><?= icon($iconName) ?><?= e($text) ?></span>
           <span class="text-[10px] font-semibold uppercase tracking-wide">Soon</span>

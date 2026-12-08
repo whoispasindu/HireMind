@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// ---------------------------------------------------------------- proposals (freelancer side)
-
-/** The freelancer's own proposal for a project, if any. */
 function fetch_freelancer_proposal_for_project(PDO $db, int $freelancerId, int $projectId): ?array
 {
     $stmt = $db->prepare('SELECT * FROM proposals WHERE freelancer_id = ? AND project_id = ?');
@@ -11,14 +8,12 @@ function fetch_freelancer_proposal_for_project(PDO $db, int $freelancerId, int $
     return $stmt->fetch() ?: null;
 }
 
-/** trg_proposals_bi checks OPEN project, deadline and ACTIVE account; UNIQUE stops duplicates. */
 function submit_proposal(PDO $db, int $freelancerId, int $projectId, string $bid, int $days, string $letter): void
 {
     $db->prepare('INSERT INTO proposals (project_id, freelancer_id, bid_amount, estimated_days, cover_letter) VALUES (?, ?, ?, ?, ?)')
        ->execute([$projectId, $freelancerId, $bid, $days, $letter]);
 }
 
-/** Only the owner can withdraw, and only while it is PENDING. Returns false if nothing changed. */
 function withdraw_proposal(PDO $db, int $freelancerId, int $proposalId): bool
 {
     $stmt = $db->prepare("UPDATE proposals SET status = 'WITHDRAWN' WHERE proposal_id = ? AND freelancer_id = ? AND status = 'PENDING'");
@@ -50,9 +45,6 @@ function fetch_pending_proposal_totals(PDO $db, int $freelancerId): array
     return $stmt->fetch();
 }
 
-// ---------------------------------------------------------------- proposals (client side)
-
-/** All proposals for a project with the freelancer's rating and skill match (CL-4). */
 function fetch_project_proposals(PDO $db, int $projectId): array
 {
     $stmt = $db->prepare(
@@ -72,7 +64,6 @@ function fetch_project_proposals(PDO $db, int $projectId): array
     return $stmt->fetchAll();
 }
 
-/** Ranked suggestions from the stored procedure. closeCursor() frees the connection for the next query. */
 function fetch_suggested_freelancers(PDO $db, int $projectId): array
 {
     $stmt = $db->prepare('CALL sp_find_freelancers_by_skills(?)');
@@ -82,10 +73,6 @@ function fetch_suggested_freelancers(PDO $db, int $projectId): array
     return $rows;
 }
 
-/**
- * The client chooses a freelancer (CL-5). The procedure checks ownership, PENDING and OPEN in its
- * own transaction; trg_assignments_ai then starts the project and rejects the other proposals.
- */
 function accept_proposal(PDO $db, int $proposalId, int $clientId, string $start, string $due, string $amount): void
 {
     $stmt = $db->prepare('CALL sp_accept_proposal(?, ?, ?, ?, ?)');
@@ -93,17 +80,12 @@ function accept_proposal(PDO $db, int $proposalId, int $clientId, string $start,
     $stmt->closeCursor();
 }
 
-// ---------------------------------------------------------------- assignments
-
-/** The assignment created from a proposal (RESULTS_IN is 1:1), or 0 if none yet. */
 function assignment_id_for_proposal(PDO $db, int $proposalId): int
 {
     $stmt = $db->prepare('SELECT assignment_id FROM assignments WHERE proposal_id = ?');
     $stmt->execute([$proposalId]);
     return (int) $stmt->fetchColumn();
 }
-
-/** One assignment with project, client and freelancer — used for ownership checks on both sides. */
 function fetch_assignment(PDO $db, int $assignmentId): ?array
 {
     $stmt = $db->prepare(
@@ -122,7 +104,6 @@ function fetch_assignment(PDO $db, int $assignmentId): ?array
     return $stmt->fetch() ?: null;
 }
 
-/** All of a freelancer's assignments, open ones first (FR-5). */
 function fetch_freelancer_assignments(PDO $db, int $freelancerId, bool $openOnly = false): array
 {
     $stmt = $db->prepare(
@@ -141,18 +122,11 @@ function fetch_freelancer_assignments(PDO $db, int $freelancerId, bool $openOnly
     return $stmt->fetchAll();
 }
 
-/** Dashboard list: ACTIVE and SUBMITTED only. */
 function fetch_freelancer_open_assignments(PDO $db, int $freelancerId): array
 {
     return fetch_freelancer_assignments($db, $freelancerId, true);
 }
 
-/**
- * The freelancer reports progress, and can mark the work as submitted (progress 100).
- * Ownership and status are checked first, then a single-table UPDATE runs (no JOIN, so the
- * assignment triggers never meet a table that is still in use — see error 1442 in section 3).
- * Returns an error message, or null on success.
- */
 function update_assignment_progress(PDO $db, int $freelancerId, int $assignmentId, int $progress, bool $submit): ?string
 {
     $a = fetch_assignment($db, $assignmentId);
@@ -167,7 +141,6 @@ function update_assignment_progress(PDO $db, int $freelancerId, int $assignmentI
     return null;
 }
 
-/** The client sends submitted work back for changes (SUBMITTED → ACTIVE, D-016). */
 function request_changes(PDO $db, int $clientId, int $assignmentId): bool
 {
     $a = fetch_assignment($db, $assignmentId);
@@ -178,15 +151,12 @@ function request_changes(PDO $db, int $clientId, int $assignmentId): bool
     return true;
 }
 
-/** The client approves submitted work; the procedure checks ownership and SUBMITTED status. */
 function complete_assignment(PDO $db, int $assignmentId, int $clientId): void
 {
     $stmt = $db->prepare('CALL sp_complete_assignment(?, ?)');
     $stmt->execute([$assignmentId, $clientId]);
     $stmt->closeCursor();
 }
-
-/** Things a client should act on: submitted work to approve and new proposals to review. */
 function fetch_client_attention(PDO $db, int $clientId): array
 {
     $stmt = $db->prepare(

@@ -13,12 +13,6 @@ const PROJECT_SORTS = [
     'budget'   => ['Highest budget', 'v.budget DESC'],
 ];
 
-/**
- * Open projects for the browse page, with this freelancer's skill match.
- * $f keys: q, category (int|null), skill (int|null), budget (BUDGET_BANDS key), sort (PROJECT_SORTS key).
- * Only fixed SQL fragments from the constants above are concatenated; user values are bound.
- * Returns ['rows' => [...], 'total' => int].
- */
 function fetch_open_projects(PDO $db, array $f, int $freelancerId, int $limit, int $offset): array
 {
     $where = ['1 = 1'];
@@ -61,7 +55,6 @@ function fetch_open_projects(PDO $db, array $f, int $freelancerId, int $limit, i
     return ['rows' => $stmt->fetchAll(), 'total' => (int) $count->fetchColumn()];
 }
 
-/** Open projects ranked by how well they match this freelancer's skills (dashboard). */
 function fetch_matching_open_projects(PDO $db, int $freelancerId, int $limit): array
 {
     $stmt = $db->prepare(
@@ -83,7 +76,6 @@ function count_open_projects(PDO $db): int
     return (int) $db->query('SELECT COUNT(*) FROM vw_open_projects')->fetchColumn();
 }
 
-/** One project with its client, service and category (any status). */
 function fetch_project(PDO $db, int $projectId): ?array
 {
     $stmt = $db->prepare(
@@ -110,7 +102,6 @@ function fetch_project_requirements(PDO $db, int $projectId): array
     return $stmt->fetchAll();
 }
 
-/** Required skills; when a freelancer is given, also whether they have each one and at what level. */
 function fetch_project_skills(PDO $db, int $projectId, ?int $freelancerId = null): array
 {
     $stmt = $db->prepare(
@@ -125,7 +116,6 @@ function fetch_project_skills(PDO $db, int $projectId, ?int $freelancerId = null
     return $stmt->fetchAll();
 }
 
-/** Required skill names per project, keyed by project ID (one query for many projects). */
 function fetch_skill_names_for_projects(PDO $db, array $projectIds): array
 {
     if ($projectIds === []) {
@@ -144,13 +134,6 @@ function fetch_skill_names_for_projects(PDO $db, array $projectIds): array
     return $result;
 }
 
-/**
- * Posts a project (CL-2, CL-3). sp_create_project validates and inserts the project and its
- * skills; the numbered requirements are inserted here. Both happen in ONE transaction, so a
- * project never exists without its requirements. (The procedure has no transaction of its own,
- * because a START TRANSACTION inside it would commit this one.)
- * $requirements: list of ['text' => string, 'mandatory' => bool]. Returns the new project ID.
- */
 function create_project(PDO $db, int $clientId, array $d, array $skillIds, array $requirements): int
 {
     $db->beginTransaction();
@@ -174,20 +157,12 @@ function create_project(PDO $db, int $clientId, array $d, array $skillIds, array
     }
 }
 
-/**
- * A client cancels one of their OPEN projects. trg_projects_bu allows OPEN → CANCELLED;
- * trg_projects_au logs it and rejects the pending proposals. Returns false if nothing changed.
- */
 function cancel_open_project(PDO $db, int $clientId, int $projectId): bool
 {
     $stmt = $db->prepare("UPDATE projects SET status = 'CANCELLED' WHERE project_id = ? AND client_id = ? AND status = 'OPEN'");
     $stmt->execute([$projectId, $clientId]);
     return $stmt->rowCount() > 0;
 }
-
-// ---------------------------------------------------------------- admin monitoring (AD-3)
-
-/** Every project for the admin monitor, filtered by status and by title/client text. */
 function fetch_all_projects(PDO $db, string $q, string $status): array
 {
     $stmt = $db->prepare(
@@ -220,7 +195,6 @@ function count_projects_by_status(PDO $db): array
     return $counts;
 }
 
-/** Audit trail written by trg_projects_au. */
 function fetch_project_status_log(PDO $db, int $projectId): array
 {
     $stmt = $db->prepare('SELECT old_status, new_status, changed_at FROM project_status_log WHERE project_id = ? ORDER BY changed_at, log_id');
@@ -228,7 +202,6 @@ function fetch_project_status_log(PDO $db, int $projectId): array
     return $stmt->fetchAll();
 }
 
-/** A client's projects, with the pending-proposal count, hired freelancer and assignment. */
 function fetch_client_projects(PDO $db, int $clientId, int $limit = 100, string $status = ''): array
 {
     $stmt = $db->prepare(

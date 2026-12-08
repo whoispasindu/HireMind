@@ -3,10 +3,7 @@ declare(strict_types=1);
 
 const PAYMENT_METHODS = ['CARD' => 'Card', 'BANK_TRANSFER' => 'Bank transfer', 'PAYPAL' => 'PayPal', 'WALLET' => 'Wallet'];
 
-/**
- * The fee rate for a contract value, read from fn_platform_fee itself (fee on $100 ÷ 100),
- * so the payment form's preview can never disagree with the database rule.
- */
+
 function platform_fee_rate(PDO $db, string $agreedAmount): float
 {
     $stmt = $db->prepare('SELECT fn_platform_fee(100, ?)');
@@ -14,10 +11,6 @@ function platform_fee_rate(PDO $db, string $agreedAmount): float
     return (float) $stmt->fetchColumn() / 100;
 }
 
-/**
- * Records a (simulated) payment from the signed-in client. Ownership is checked here; every money
- * rule is checked by the triggers. Returns the transaction reference.
- */
 function make_payment(PDO $db, int $clientId, int $assignmentId, string $amount, string $method): string
 {
     $stmt = $db->prepare(
@@ -29,7 +22,6 @@ function make_payment(PDO $db, int $clientId, int $assignmentId, string $amount,
     if (!$stmt->fetchColumn()) {
         throw new RuntimeException('Assignment not found.');
     }
-    // Readable, unique reference like HM-20261201-3F9A2C (uq_payments_transaction_ref guards uniqueness).
     $ref = 'HM-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
     $db->prepare('INSERT INTO payments (assignment_id, amount, payment_method, transaction_ref) VALUES (?, ?, ?, ?)')
        ->execute([$assignmentId, $amount, $method, $ref]);
@@ -42,8 +34,6 @@ function fetch_assignment_payments(PDO $db, int $assignmentId): array
     $stmt->execute([$assignmentId]);
     return $stmt->fetchAll();
 }
-
-/** One row per assignment for a client or a freelancer: agreed, paid, outstanding, fees. */
 function fetch_payment_summaries(PDO $db, string $side, int $userId): array
 {
     $column = $side === 'client' ? 'client_id' : 'freelancer_id';
@@ -53,7 +43,6 @@ function fetch_payment_summaries(PDO $db, string $side, int $userId): array
     return $stmt->fetchAll();
 }
 
-/** Every payment on a client's or freelancer's assignments, newest first. */
 function fetch_payment_history(PDO $db, string $side, int $userId): array
 {
     $where = $side === 'client' ? 'p.client_id = ?' : 'pr.freelancer_id = ?';
@@ -70,9 +59,6 @@ function fetch_payment_history(PDO $db, string $side, int $userId): array
     return $stmt->fetchAll();
 }
 
-// ---------------------------------------------------------------- admin (AD-4)
-
-/** Every payment with project and people, filtered by status and text (title, name, reference). */
 function fetch_all_payments(PDO $db, string $q, string $status): array
 {
     $stmt = $db->prepare(
@@ -94,11 +80,6 @@ function fetch_all_payments(PDO $db, string $q, string $status): array
     return $stmt->fetchAll();
 }
 
-/**
- * Admin marks a payment REFUNDED (from COMPLETED) or FAILED (from COMPLETED or PENDING).
- * trg_payments_au then calls sp_refresh_assignment_balance, so the assignment's paid amount and
- * payment status are recalculated by the database. Returns false when the change is not allowed.
- */
 function admin_set_payment_status(PDO $db, int $paymentId, string $newStatus): bool
 {
     $allowedFrom = ['REFUNDED' => ['COMPLETED'], 'FAILED' => ['COMPLETED', 'PENDING']][$newStatus] ?? [];
@@ -111,7 +92,6 @@ function admin_set_payment_status(PDO $db, int $paymentId, string $newStatus): b
     return $stmt->rowCount() > 0;
 }
 
-/** A freelancer's latest completed payments (dashboard). */
 function fetch_freelancer_recent_payments(PDO $db, int $freelancerId, int $limit): array
 {
     $stmt = $db->prepare(
@@ -130,7 +110,6 @@ function fetch_freelancer_recent_payments(PDO $db, int $freelancerId, int $limit
     return $stmt->fetchAll();
 }
 
-/** Total still owed by a client on assignments that are not cancelled. */
 function fetch_client_outstanding(PDO $db, int $clientId): string
 {
     $stmt = $db->prepare("SELECT COALESCE(SUM(outstanding), 0) FROM vw_project_payment_summary WHERE client_id = ? AND assignment_status <> 'CANCELLED'");

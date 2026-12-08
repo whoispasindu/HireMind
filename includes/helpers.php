@@ -1,19 +1,15 @@
 <?php
 declare(strict_types=1);
 
-/** Escape for HTML output. Use on EVERY value that is echoed. */
 function e(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** App URL for a path relative to app/, e.g. url('client/project.php?id=3'). */
 function url(string $path = ''): string
 {
     return BASE_URL . '/' . ltrim($path, '/');
 }
-
-/** Link to a page that may be built in a later phase: '#' until the file exists. */
 function page_url(string $path): string
 {
     $file = APP_ROOT . '/' . strtok(ltrim($path, '/'), '?');
@@ -26,10 +22,6 @@ function redirect(string $path): never
     exit;
 }
 
-/**
- * Used when an ID in the URL does not exist OR belongs to someone else. Both get the same
- * message, so a user cannot discover which IDs exist by trying them.
- */
 function not_found(string $backPath): never
 {
     flash('error', 'That item was not found, or you do not have access to it.');
@@ -41,21 +33,17 @@ function is_post(): bool
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
 
-/** Trimmed string from POST (or '' if missing / not a string). */
 function post_str(string $key): string
 {
     $value = $_POST[$key] ?? '';
     return is_string($value) ? trim($value) : '';
 }
-
-/** Integer from POST, or null when empty / not a whole number. */
 function post_int(string $key): ?int
 {
     $value = filter_var($_POST[$key] ?? null, FILTER_VALIDATE_INT);
     return $value === false ? null : $value;
 }
 
-/** Decimal from POST as a string with 2 decimals, or null when not a number. */
 function post_money(string $key): ?string
 {
     $value = filter_var($_POST[$key] ?? null, FILTER_VALIDATE_FLOAT);
@@ -74,14 +62,12 @@ function get_int(string $key): ?int
     return $value === false ? null : $value;
 }
 
-// ---------------------------------------------------------------- flash messages (Post/Redirect/Get)
 
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
 }
 
-/** Returns and clears all flash messages. */
 function take_flashes(): array
 {
     $messages = $_SESSION['flash'] ?? [];
@@ -89,14 +75,12 @@ function take_flashes(): array
     return $messages;
 }
 
-/** Keep submitted values (never passwords) so a form can be refilled after a redirect. */
 function remember_input(array $input): void
 {
     unset($input['password'], $input['password_confirm'], $input['csrf_token']);
     $_SESSION['old'] = $input;
 }
 
-/** Previously submitted value for a field (one request only), else the default. */
 function old(string $key, mixed $default = ''): string
 {
     static $old = null;
@@ -107,14 +91,11 @@ function old(string $key, mixed $default = ''): string
     return (string) ($old[$key] ?? $default);
 }
 
-// ---------------------------------------------------------------- formatting
-
 function money(mixed $amount): string
 {
     return '$' . number_format((float) $amount, 2);
 }
 
-/** Whole dollars for big numbers on cards, e.g. $11,840. */
 function money0(mixed $amount): string
 {
     return '$' . number_format((float) $amount, 0);
@@ -138,7 +119,6 @@ function initials(string $name): string
     return strtoupper($first . $last);
 }
 
-// ---------------------------------------------------------------- database errors → friendly text
 
 /** True when the error is a duplicate key (MySQL/MariaDB error 1062). */
 function is_duplicate_key(PDOException $e): bool
@@ -146,12 +126,6 @@ function is_duplicate_key(PDOException $e): bool
     return (int) ($e->errorInfo[1] ?? 0) === 1062;
 }
 
-/**
- * Turns a PDOException into a message that is safe and useful to show.
- * - SQLSTATE 45000: our own SIGNAL from a trigger/procedure → show its text unchanged.
- * - Duplicates / CHECK / FOREIGN KEY: map the constraint name to a sentence.
- * - Anything else: log it and show a generic message.
- */
 function db_error_message(PDOException $e): string
 {
     $sqlState = $e->errorInfo[0] ?? (string) $e->getCode();
@@ -168,8 +142,6 @@ function db_error_message(PDOException $e): string
         'uq_ai_categories_name'           => 'A category with this name already exists.',
         'uq_skills_name'                  => 'A skill with this name already exists.',
         'uq_ai_services_name'             => 'A service with this name already exists.',
-        // Composite primary keys are always reported as 'PRIMARY'; pages that can hit one
-        // check is_duplicate_key() first and give a more specific message.
         'PRIMARY'                         => 'This item already exists.',
         'chk_users_email'                 => 'Please enter a valid email address.',
         'chk_clients_org_name'            => 'Please enter your organisation name.',
@@ -193,7 +165,7 @@ function db_error_message(PDOException $e): string
     }
 
     $driverCode = (int) ($e->errorInfo[1] ?? 0);
-    if ($driverCode === 1451) {                // row is referenced by a foreign key (RESTRICT)
+    if ($driverCode === 1451) {                
         return 'This item is in use, so it cannot be deleted.';
     }
     if ($driverCode === 1452) {
